@@ -6,10 +6,23 @@ is described for educators in [model.md](./model.md).
 ## Architecture overview
 
 ```
-main.ts
-  ├─ IntroScreen              (Screen<IntroModel, IntroScreenView>)
-  ├─ EfficiencyLabScreen      (Screen<EfficiencyLabModel, EfficiencyLabScreenView>)
-  └─ ReversedCycleScreen      (Screen<ReversedCycleModel, ReversedCycleScreenView>)
+src/main.ts
+  ├─ src/intro/               IntroScreen, IntroModel, IntroScreenView, CarnotCycleNode, …
+  ├─ src/efficiency-lab/      EfficiencyLabScreen, EfficiencyLabModel, EfficiencyLabScreenView,
+  │                           EfficiencyPanelNode, MeasurePanelNode, CarnotLimitInsetNode, …
+  └─ src/reversed-cycle/      ReversedCycleScreen, ReversedCycleModel, ReversedCycleScreenView,
+                              CopFraming, ReversedCycleControlPanel, …
+
+src/CarnotHeatEngineConstants.ts   ranges, defaults, TIME_SPEED_MULTIPLIERS, layout constants
+src/CarnotHeatEngineColors.ts      all ProfileColorProperty instances
+
+src/preferences/
+  carnotHeatEngineQueryParameters.ts  ?showCornerLabels=true|false
+  CarnotHeatEnginePreferencesModel.ts showCornerLabelsProperty (passed to screens from main.ts)
+  CarnotHeatEnginePreferencesNode.ts  Preferences → Simulation UI
+
+src/common/
+  TimeModel.ts                template-owned play/pause + speed clock (configured via options)
 
 src/common/model/
   carnotCycleGeometry.ts      pure maths: corner points, per-leg curves, ∮P dV
@@ -25,13 +38,18 @@ src/common/view/
   EnergyFlowNode.ts           Q_hot → W + Q_cold bars
   CycleParameterControls.ts   the three cycle-defining sliders
   StageStepperNode.ts         ⏮ ◀ ▶ ⏭ over the four legs
+  createScreenChrome.ts       shared TimeControlNode + ResetAllButton wiring
 ```
 
-Each screen model composes **its own** `CarnotCycleModel` — the fleet's
-multi-screen pattern, where the shared *code* lives in `common/model/` but the
-live state does not. No Property is shared between screens. The Reversed
-Cycle screen differs from the others only by the `CycleDirection` it passes to
-that constructor.
+Each screen model composes **its own** `CarnotCycleModel` and template-owned
+`TimeModel` (configured with `TIME_SPEED_MULTIPLIERS` from
+`src/CarnotHeatEngineConstants.ts`: Fast = 2×, Normal = 1×, Slow = 0.25×;
+step-forward/back call `timer.advance(±dt)`) — the fleet's multi-screen pattern,
+where the shared *code* lives in `src/common/` but the live state does not. No
+Property is shared between screens except the read-only preference
+`showCornerLabelsProperty` passed from `src/main.ts`. The Reversed Cycle screen
+differs from the others only by the `CycleDirection` it passes to that
+constructor.
 
 ## The model, in two layers
 
@@ -63,7 +81,7 @@ one loop testing both bounds would ping-pong forever on an exact 0 or 1.
 
 The process actually happening — expansion vs. compression — comes from
 `processFor(stage, direction)`, and the view turns that into a localized label
-through `common/view/stageStrings.ts`.
+through `src/common/view/stageStrings.ts`.
 
 ### The standing η cross-check
 
@@ -112,7 +130,10 @@ actually needs it.
   piston to the cylinder base for three of the four corners at high volume spans.
 - The Measure-mode self-check is its own panel (`MeasurePanelNode`) rather than a
   section inside `EfficiencyPanelNode`, so switching modes does not change the
-  energy panel's height and shove the rest of the screen around.
+  energy panel's height and shove the rest of the screen around. Its verdict
+  `accessibleParagraph` stays `null` until a verdict exists (avoiding empty-PDOM
+  assertions under `?ea`).
+- `pdomOrder` is applied on wrapper `Node`s rather than directly on `ScreenView`.
 
 ### Ghosted previous cycle
 
@@ -152,8 +173,12 @@ would need cleanup, and this sim has none. The memory-leak suite covers the mode
 |---|---|
 | `tests/carnotCycleGeometry.test.ts` | corner points against hand-computed values, both isothermal legs sweeping the same ratio, ∮P dV vs. the closed form across the parameter space, finiteness at every range extreme, leg parametrization |
 | `tests/CarnotCycleModel.test.ts` | the temperature clamp, the stage stepper (never skips, wraps correctly, previous inverts next, in both directions), continuous stepping including huge dt, direction-aware process naming, COP, γ-change snapping, reset |
-| `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression (fleet pattern) |
-| `tests/fuzz/fuzz.spec.ts` | Playwright fuzz smoke via joist `?fuzz` |
+| `tests/EfficiencyLabModel.test.ts` | ghost settling, Measure mode checking/reveal, reset |
+| `tests/TimeModel.test.ts` | template `TimeModel` clock and speed-multiplier behavior |
+| `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression for `TimeModel`, `CarnotCycleModel`, `IntroModel`, `EfficiencyLabModel`, and `ReversedCycleModel` |
+| `tests/soak/headless.soak.ts`, `tests/soak/browser.spec.ts` | headless and browser Reset-All memory soaks (`npm run test:soak`) |
+| `tests/fuzz/fuzz.spec.ts` | Playwright fuzz smoke via joist `?fuzz` (`npm run test:fuzz`) |
+| `tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts` | dependency-cruiser and Biome plugin tests (`npm run test:architecture`) |
 
 The stage-stepper tests are the ones with teeth: "next" is the control the Intro
 screen leans on to teach the leg order, so a stepper that skipped a leg or
