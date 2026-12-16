@@ -26,8 +26,11 @@ import { createNumberControl } from "./createNumberControl.js";
  */
 export type CycleParameterA11yStrings = {
   readonly hotTemperatureStringProperty: TReadOnlyProperty<string>;
+  readonly hotTemperatureHelpStringProperty?: TReadOnlyProperty<string>;
   readonly coldTemperatureStringProperty: TReadOnlyProperty<string>;
+  readonly coldTemperatureHelpStringProperty?: TReadOnlyProperty<string>;
   readonly expansionRatioStringProperty: TReadOnlyProperty<string>;
+  readonly expansionRatioHelpStringProperty?: TReadOnlyProperty<string>;
 };
 
 type CycleParameterControlsSelfOptions = {
@@ -62,6 +65,7 @@ export class CycleParameterControls extends VBox {
         unitsProperty: units.kelvinStringProperty,
         delta: 10,
         accessibleName: a11y.hotTemperatureStringProperty,
+        ...(a11y.hotTemperatureHelpStringProperty ? { accessibleHelpText: a11y.hotTemperatureHelpStringProperty } : {}),
       },
     );
     const coldControl = createNumberControl(
@@ -72,6 +76,9 @@ export class CycleParameterControls extends VBox {
         unitsProperty: units.kelvinStringProperty,
         delta: 10,
         accessibleName: a11y.coldTemperatureStringProperty,
+        ...(a11y.coldTemperatureHelpStringProperty
+          ? { accessibleHelpText: a11y.coldTemperatureHelpStringProperty }
+          : {}),
       },
     );
 
@@ -86,6 +93,9 @@ export class CycleParameterControls extends VBox {
             decimalPlaces: 1,
             delta: 0.1,
             accessibleName: a11y.expansionRatioStringProperty,
+            ...(a11y.expansionRatioHelpStringProperty
+              ? { accessibleHelpText: a11y.expansionRatioHelpStringProperty }
+              : {}),
           },
         ),
       );

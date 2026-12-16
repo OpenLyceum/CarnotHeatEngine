@@ -26,8 +26,14 @@ export class EfficiencyLabControlPanel extends CarnotHeatEnginePanel {
     const strings = StringManager.getInstance();
     const controlStrings = strings.getControls();
     const a11y = strings.getEfficiencyLabA11yStrings();
+    const introControlsA11y = strings.getIntroA11yStrings().controls;
 
-    const parameterControls = new CycleParameterControls(model.cycle, a11y.controls);
+    const parameterControls = new CycleParameterControls(model.cycle, {
+      ...a11y.controls,
+      hotTemperatureHelpStringProperty: introControlsA11y.hotTemperatureHelpStringProperty,
+      coldTemperatureHelpStringProperty: introControlsA11y.coldTemperatureHelpStringProperty,
+      expansionRatioHelpStringProperty: introControlsA11y.expansionRatioHelpStringProperty,
+    });
 
     const ghostCheckbox = createCheckbox(
       model.showGhostProperty,

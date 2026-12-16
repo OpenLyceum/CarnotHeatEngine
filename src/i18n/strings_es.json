@@ -10,7 +10,6 @@
     "kilopascal": "kPa",
     "liter": "L",
     "kilojoule": "kJ",
-    "joulePerKelvin": "J/K",
     "percent": "%"
   },
   "stages": {
@@ -49,7 +48,6 @@
     "workIn": "W entra",
     "efficiency": "η",
     "efficiencyFormula": "η = 1 − T<sub>f</sub>/T<sub>c</sub>",
-    "carnotLimit": "Límite de Carnot",
     "cop": "COP",
     "copCoolingFormula": "COP = T<sub>f</sub>/(T<sub>c</sub> − T<sub>f</sub>)",
     "copHeatingFormula": "COP = T<sub>c</sub>/(T<sub>c</sub> − T<sub>f</sub>)",
@@ -57,7 +55,6 @@
     "heatDelivered": "Calor cedido al foco caliente",
     "heatRemovedShort": "Q<sub>f</sub> extraído",
     "heatDeliveredShort": "Q<sub>c</sub> cedido",
-    "volumeSpan": "V<sub>máx</sub>/V<sub>mín</sub>",
     "hidden": "—",
     "correct": "Dentro de 2 puntos: bien leído.",
     "incorrect": "Fuera de 2 puntos. Compara e inténtalo de nuevo.",

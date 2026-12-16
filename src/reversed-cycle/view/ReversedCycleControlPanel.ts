@@ -34,8 +34,12 @@ export class ReversedCycleControlPanel extends CarnotHeatEnginePanel {
     const readoutStrings = strings.getReadouts();
     const units = strings.getUnits();
     const a11y = strings.getReversedCycleA11yStrings();
+    const introControlsA11y = strings.getIntroA11yStrings().controls;
 
-    const parameterControls = new CycleParameterControls(model.cycle, a11y.controls);
+    const parameterControls = new CycleParameterControls(model.cycle, {
+      ...a11y.controls,
+      expansionRatioHelpStringProperty: introControlsA11y.expansionRatioHelpStringProperty,
+    });
 
     // ── Cooling vs. heating framing ───────────────────────────────────────────
     const framingRadioGroup = new AquaRadioButtonGroup(
