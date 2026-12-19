@@ -51,7 +51,7 @@ export class TSDiagramNode extends CycleDiagramNode {
   private readonly stateProperty: TReadOnlyProperty<CycleState>;
 
   public constructor(providedOptions: TSDiagramNodeOptions) {
-    const diagramStrings = StringManager.getInstance().getDiagrams();
+    const diagramStrings = StringManager.getInstance().getDiagramsStrings();
 
     super(
       combineOptions<CycleDiagramNodeOptions>(

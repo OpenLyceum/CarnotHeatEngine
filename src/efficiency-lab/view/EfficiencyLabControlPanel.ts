@@ -24,7 +24,7 @@ export class EfficiencyLabControlPanel extends CarnotHeatEnginePanel {
 
   public constructor(model: EfficiencyLabModel) {
     const strings = StringManager.getInstance();
-    const controlStrings = strings.getControls();
+    const controlStrings = strings.getControlStrings();
     const a11y = strings.getEfficiencyLabA11yStrings();
     const introControlsA11y = strings.getIntroA11yStrings().controls;
 

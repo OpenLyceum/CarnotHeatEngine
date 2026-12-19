@@ -54,8 +54,8 @@ export class CycleParameterControls extends VBox {
     const options = combineOptions<CycleParameterControlsOptions>({ includeExpansionRatio: true }, providedOptions);
 
     const strings = StringManager.getInstance();
-    const controlStrings = strings.getControls();
-    const units = strings.getUnits();
+    const controlStrings = strings.getControlStrings();
+    const units = strings.getUnitStrings();
 
     const hotControl = createNumberControl(
       controlStrings.hotTemperatureStringProperty,

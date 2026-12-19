@@ -19,7 +19,7 @@ export class ReversedCycleScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: ReversedCycleModel) {
     const strings = StringManager.getInstance();
     const a11y = strings.getReversedCycleA11yStrings();
-    const readoutStrings = strings.getReadouts();
+    const readoutStrings = strings.getReadoutsStrings();
 
     super({
       playAreaContent: a11y.screenSummary.playAreaStringProperty,
