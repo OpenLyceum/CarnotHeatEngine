@@ -38,9 +38,9 @@ export class MeasurePanelNode extends CarnotHeatEnginePanel {
 
   public constructor(model: EfficiencyLabModel) {
     const strings = StringManager.getInstance();
-    const controlStrings = strings.getControls();
-    const readoutStrings = strings.getReadouts();
-    const units = strings.getUnits();
+    const controlStrings = strings.getControlStrings();
+    const readoutStrings = strings.getReadoutsStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getEfficiencyLabA11yStrings();
 
     const answerControl = createNumberControl(

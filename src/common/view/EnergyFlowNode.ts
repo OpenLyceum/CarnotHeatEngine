@@ -63,8 +63,8 @@ export class EnergyFlowNode extends VBox {
     const options = combineOptions<EnergyFlowNodeOptions>({}, providedOptions);
 
     const strings = StringManager.getInstance();
-    const energyFlowStrings = strings.getEnergyFlow();
-    const readoutStrings = strings.getReadouts();
+    const energyFlowStrings = strings.getEnergyFlowStrings();
+    const readoutStrings = strings.getReadoutsStrings();
 
     const heading = new RichText(energyFlowStrings.titleStringProperty, {
       font: SECTION_HEADING_FONT,

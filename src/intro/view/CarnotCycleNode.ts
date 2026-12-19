@@ -106,7 +106,7 @@ export class CarnotCycleNode extends Node {
   public constructor(cycle: CarnotCycleModel, options?: NodeOptions) {
     super();
 
-    const apparatusStrings = StringManager.getInstance().getApparatus();
+    const apparatusStrings = StringManager.getInstance().getApparatusStrings();
 
     // ── Cylinder ──────────────────────────────────────────────────────────────
     const cylinderOuter = new Rectangle(
@@ -312,7 +312,7 @@ export class CarnotCycleNode extends Node {
 
     // Arrow captions follow the traversal direction: what is "Q in" for an
     // engine is "Q out" for a refrigerator on the very same leg.
-    const strings = StringManager.getInstance().getApparatus();
+    const strings = StringManager.getInstance().getApparatusStrings();
     heatLabel.stringProperty = new DerivedProperty(
       [cycle.cycleStageProperty, cycle.directionProperty, strings.heatInStringProperty, strings.heatOutStringProperty],
       (stage, direction, heatIn, heatOut) => {

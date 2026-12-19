@@ -38,8 +38,8 @@ export type CarnotLimitInsetNodeOptions = {
 export class CarnotLimitInsetNode extends CycleDiagramNode {
   public constructor(providedOptions: CarnotLimitInsetNodeOptions) {
     const strings = StringManager.getInstance();
-    const diagramStrings = strings.getDiagrams();
-    const units = strings.getUnits();
+    const diagramStrings = strings.getDiagramsStrings();
+    const units = strings.getUnitStrings();
 
     super(
       combineOptions<CycleDiagramNodeOptions>(
