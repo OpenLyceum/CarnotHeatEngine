@@ -18,7 +18,7 @@ import { CycleProcess, type CycleProcessValue } from "../model/CycleStage.js";
 export const createStageLabelProperty = (
   processProperty: TReadOnlyProperty<CycleProcessValue>,
 ): TReadOnlyProperty<string> => {
-  const stages = StringManager.getInstance().getStages();
+  const stages = StringManager.getInstance().getStagesStrings();
   return new DerivedProperty(
     [
       processProperty,

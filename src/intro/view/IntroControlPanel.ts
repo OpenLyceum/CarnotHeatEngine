@@ -29,9 +29,9 @@ export class IntroControlPanel extends CarnotHeatEnginePanel {
 
   public constructor(model: IntroModel) {
     const strings = StringManager.getInstance();
-    const controlStrings = strings.getControls();
-    const readoutStrings = strings.getReadouts();
-    const units = strings.getUnits();
+    const controlStrings = strings.getControlStrings();
+    const readoutStrings = strings.getReadoutsStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getIntroA11yStrings();
 
     // ── Reservoir temperatures ────────────────────────────────────────────────

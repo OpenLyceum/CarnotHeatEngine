@@ -26,8 +26,8 @@ import type { EfficiencyLabModel } from "../model/EfficiencyLabModel.js";
 export class EfficiencyPanelNode extends CarnotHeatEnginePanel {
   public constructor(model: EfficiencyLabModel) {
     const strings = StringManager.getInstance();
-    const readoutStrings = strings.getReadouts();
-    const units = strings.getUnits();
+    const readoutStrings = strings.getReadoutsStrings();
+    const units = strings.getUnitStrings();
 
     const energyFlow = new EnergyFlowNode({
       qHotProperty: model.cycle.qHotProperty,

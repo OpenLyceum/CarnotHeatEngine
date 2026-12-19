@@ -38,7 +38,7 @@ export const valueWithUnits = (
   decimalPlaces = 1,
 ): TReadOnlyProperty<string> =>
   new DerivedProperty(
-    [valueProperty, unitsProperty, StringManager.getInstance().getReadouts().valueUnitsPatternStringProperty],
+    [valueProperty, unitsProperty, StringManager.getInstance().getReadoutsStrings().valueUnitsPatternStringProperty],
     (value, units, pattern) =>
       Number.isFinite(value)
         ? StringUtils.fillIn(pattern, { value: toFixed(value, decimalPlaces), units: units })
@@ -52,7 +52,7 @@ export const significantValueWithUnits = (
   digits = 3,
 ): TReadOnlyProperty<string> =>
   new DerivedProperty(
-    [valueProperty, unitsProperty, StringManager.getInstance().getReadouts().valueUnitsPatternStringProperty],
+    [valueProperty, unitsProperty, StringManager.getInstance().getReadoutsStrings().valueUnitsPatternStringProperty],
     (value, units, pattern) => StringUtils.fillIn(pattern, { value: formatSignificant(value, digits), units: units }),
   );
 

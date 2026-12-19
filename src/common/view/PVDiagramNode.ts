@@ -89,7 +89,7 @@ export class PVDiagramNode extends CycleDiagramNode {
   private readonly showGhostProperty: TReadOnlyProperty<boolean> | null;
 
   public constructor(providedOptions: PVDiagramNodeOptions) {
-    const diagramStrings = StringManager.getInstance().getDiagrams();
+    const diagramStrings = StringManager.getInstance().getDiagramsStrings();
 
     super(
       combineOptions<CycleDiagramNodeOptions>(

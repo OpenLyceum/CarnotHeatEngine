@@ -95,37 +95,37 @@ export class StringManager {
   }
 
   /** Unit suffixes (K, kPa, L, kJ, …) shared by every readout in the sim. */
-  public getUnits() {
+  public getUnitStrings() {
     return stringProperties.units;
   }
 
   /** Names of the six physical processes a cycle leg can represent. */
-  public getStages() {
+  public getStagesStrings() {
     return stringProperties.stages;
   }
 
   /** Visible labels for the sliders, checkboxes, and mode switches. */
-  public getControls() {
+  public getControlStrings() {
     return stringProperties.controls;
   }
 
   /** Visible labels and formulas for the numeric readouts. */
-  public getReadouts() {
+  public getReadoutsStrings() {
     return stringProperties.readouts;
   }
 
   /** Titles and axis labels for the PV, T–S, and Carnot-limit diagrams. */
-  public getDiagrams() {
+  public getDiagramsStrings() {
     return stringProperties.diagrams;
   }
 
   /** Labels drawn on the Intro screen's piston-cylinder apparatus. */
-  public getApparatus() {
+  public getApparatusStrings() {
     return stringProperties.apparatus;
   }
 
   /** Labels for the energy-flow (Sankey-style) panel. */
-  public getEnergyFlow() {
+  public getEnergyFlowStrings() {
     return stringProperties.energyFlow;
   }
 
@@ -142,6 +142,11 @@ export class StringManager {
   /** Accessibility strings for the Reversed Cycle screen. */
   public getReversedCycleA11yStrings() {
     return stringProperties.a11y.reversedCycle;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**

@@ -30,9 +30,9 @@ export class ReversedCycleControlPanel extends CarnotHeatEnginePanel {
 
   public constructor(model: ReversedCycleModel) {
     const strings = StringManager.getInstance();
-    const controlStrings = strings.getControls();
-    const readoutStrings = strings.getReadouts();
-    const units = strings.getUnits();
+    const controlStrings = strings.getControlStrings();
+    const readoutStrings = strings.getReadoutsStrings();
+    const units = strings.getUnitStrings();
     const a11y = strings.getReversedCycleA11yStrings();
     const introControlsA11y = strings.getIntroA11yStrings().controls;
 
