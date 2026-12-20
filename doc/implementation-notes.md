@@ -1,60 +1,26 @@
-# Implementation Notes - Carnot Heat Engine
+# Carnot Heat Engine — Implementation Notes
 
-Developer-facing notes on how the simulation is put together. The physics itself
-is described for educators in [model.md](./model.md).
+See the [model](model.md) for the cycle equations and which parameters each screen exposes.
 
-## Architecture overview
+## Architecture
 
-```
-src/main.ts
-  ├─ src/intro/               IntroScreen, IntroModel, IntroScreenView, CarnotCycleNode, …
-  ├─ src/efficiency-lab/      EfficiencyLabScreen, EfficiencyLabModel, EfficiencyLabScreenView,
-  │                           EfficiencyPanelNode, MeasurePanelNode, CarnotLimitInsetNode, …
-  └─ src/reversed-cycle/      ReversedCycleScreen, ReversedCycleModel, ReversedCycleScreenView,
-                              CopFraming, ReversedCycleControlPanel, …
+Intro, Efficiency Lab and Reversed Cycle each compose their own `CarnotCycleModel`
+and `TimeModel`. The diagrams share the preference `showCornerLabelsProperty`
+(initialized by `?showCornerLabels=true` by default). Intro omits the expansion
+slider and exposes the gas choice. The other screens allow adjustment of the
+isothermal ratio and keep the monatomic preset. Reversed Cycle sets refrigerator
+direction regardless of the cooling or heating choice. `CopFraming` selects the
+numerator for the readout, leaving the path unchanged.
 
-src/CarnotHeatEngineConstants.ts   ranges, defaults, TIME_SPEED_MULTIPLIERS, layout constants
-src/CarnotHeatEngineColors.ts      all ProfileColorProperty instances
+## Key design decisions
 
-src/preferences/
-  carnotHeatEngineQueryParameters.ts  ?showCornerLabels=true|false
-  CarnotHeatEnginePreferencesModel.ts showCornerLabelsProperty (passed to screens from main.ts)
-  CarnotHeatEnginePreferencesNode.ts  Preferences → Simulation UI
+`compressionRatioProperty` is V₂/V₁. The derived overall span is
+`volumeSpanRatio`. Applying the slider limits to this span would break closure
+for large reservoir temperature ratios.
 
-src/common/
-  TimeModel.ts                template-owned play/pause + speed clock (configured via options)
+### Geometry and state
 
-src/common/model/
-  carnotCycleGeometry.ts      pure maths: corner points, per-leg curves, ∮P dV
-  CarnotCycleModel.ts         Property layer over the maths + the playhead
-  CycleStage.ts               the four legs, direction-aware process naming
-  CycleDirection.ts           ENGINE | REFRIGERATOR
-  GammaPreset.ts              MONATOMIC | DIATOMIC → γ and C_v
-
-src/common/view/
-  CycleDiagramNode.ts         shared frame: axes, grid, ticks, auto-scaling
-  PVDiagramNode.ts            the four legs, work area, playhead, ghost, arrows
-  TSDiagramNode.ts            the same cycle as a rectangle in (S, T)
-  EnergyFlowNode.ts           Q_hot → W + Q_cold bars
-  CycleParameterControls.ts   the three cycle-defining sliders
-  StageStepperNode.ts         ⏮ ◀ ▶ ⏭ over the four legs
-  createScreenChrome.ts       shared TimeControlNode + ResetAllButton wiring
-```
-
-Each screen model composes **its own** `CarnotCycleModel` and template-owned
-`TimeModel` (configured with `TIME_SPEED_MULTIPLIERS` from
-`src/CarnotHeatEngineConstants.ts`: Fast = 2×, Normal = 1×, Slow = 0.25×;
-step-forward/back call `timer.advance(±dt)`) — the fleet's multi-screen pattern,
-where the shared *code* lives in `src/common/` but the live state does not. No
-Property is shared between screens except the read-only preference
-`showCornerLabelsProperty` passed from `src/main.ts`. The Reversed Cycle screen
-differs from the others only by the `CycleDirection` it passes to that
-constructor.
-
-## The model, in two layers
-
-`carnotCycleGeometry.ts` is deliberately free of SceneryStack: plain functions of
-plain numbers, unit-testable without a DOM. `CarnotCycleModel` wraps it in
+`carnotCycleGeometry.ts` separates the numerical functions from observable state. `CarnotCycleModel` wraps it in
 Properties.
 
 The split that matters for performance is **per-change vs. per-frame**:
@@ -74,10 +40,11 @@ the leg's engine-order start corner to its end corner.
 
 Running as a refrigerator does not change any of that: progress simply decreases
 and the stage order reverses. Progress lives in `[0, 1)` running forwards and
-`(0, 1]` running backwards, because the two ends of a leg are the same point in
-space and each has to belong to exactly one leg or the playhead stalls at a
-corner. `CarnotCycleModel.step` picks its wrap loop by direction for that reason;
-one loop testing both bounds would ping-pong forever on an exact 0 or 1.
+`(0, 1]` running backwards, because adjacent legs share a corner and each has to belong to exactly one leg or the playhead stalls at a
+corner. `CarnotCycleModel.step` handles both signs of time within each direction's
+bounds. The stage stepper goes directly to the appropriate starting corner.
+The time buttons in `createScreenChrome.ts` instead pass signed increments of
+1/60 s through the screen model. Continuous playback uses 0.25×, 1× or 2×.
 
 The process actually happening — expansion vs. compression — comes from
 `processFor(stage, direction)`, and the view turns that into a localized label
@@ -87,34 +54,29 @@ through `src/common/view/stageStrings.ts`.
 
 η is computed two ways: the closed form `1 − T_cold/T_hot`, and by numerically
 integrating ∮P dV around the four analytic legs. `efficiencyAgreesProperty`
-compares them and an assertion fires in development if they diverge. A wrong
+compares the finite results with an absolute tolerance of 10⁻⁶ over the allowed
+efficiencies. The assertion runs when assertions are enabled. Composite Simpson
+integration uses 200 intervals per leg and integrates the hot isotherm again for
+the denominator. A wrong
 corner-point derivation would otherwise produce a wrong number that still looks
 entirely plausible.
 
 The quadrature integrates in **log-volume space** (`u = ln V`, so `∫P dV = ∫P·V du`).
 P·V is constant on an isothermal leg — making Simpson's rule exact there — and a
-mild power law on an adiabatic one. Integrating in V directly loses several
+smooth exponential in u on an adiabatic one. Integrating in V directly loses several
 digits on the wide adiabats at the top of the parameter ranges, which would
 undercut the whole point of having an independent check.
 
 ## The view
 
-### Auto-scaling is not cosmetic
+### Diagram scales
 
-Across the allowed parameter space the cycle's volume span runs from about 3× to
-256×, and its pressure span from about 3× to 1000×. Both diagram axes therefore
-re-range and re-derive their tick spacing on every geometry change
-(`CycleDiagramNode.setRanges` + `chartUtils.niceStep`). A fixed scale would leave
-most cycles off-screen or crushed into a corner.
-
-### Why the frame is factored out
-
-`CycleDiagramNode` owns the bamboo `ChartTransform`, the frame, grid, ticks, tick
-labels, title and axis labels; subclasses supply only what is plotted. That is
-what makes `TSDiagramNode` a short file rather than a second copy of
-`PVDiagramNode`, and it is the piece an Otto/Diesel/Brayton sim would reuse
-directly. Per the fleet's convention it stays in this repo until a second sim
-actually needs it.
+`CycleDiagramNode` owns the chart transform, grid, ticks and labels. The
+PV and T–S subclasses call `setRanges` to update the axes and `niceStep`
+determines tick spacing. Across the full model ranges the volume ratio can
+reach 8 × 32 = 256 and pressure ratio 4 × 256 = 1,024. A fixed range would
+compress smaller cycles. The UI separates the gas and ratio controls, so the
+two maxima are model bounds.
 
 ### Layout notes
 
@@ -143,29 +105,23 @@ listener's old value, but holds it until the parameters have been still for
 slider drag by one frame, comparing nothing useful; settling it means the ghost
 snaps to wherever the drag started.
 
-### Object lifetime
+The settle delay is 0.4 s of unscaled frame time, including while paused. Clear
+the pending and displayed ghost after resetting cycle parameters because reset
+itself triggers the capture listener.
 
-Each screen's model and view are created once and live as long as the sim. Their `link`s,
-`DerivedProperty`s and `Multilink`s connect objects that are torn down together (never), so they are
-not unlinked and the view classes have no `dispose()`. Only objects created and removed at runtime
-would need cleanup, and this sim has none. The memory-leak suite covers the models' `dispose()`.
+### Parameter changes
 
-## Edge cases handled
+A temperature crossing the 50 K minimum gap pushes the other temperature.
+Changing γ leaves corners 1 and 2 fixed but moves 3 and 4. The model snaps
+to the current leg's start in the active direction. `sanitizeParameters`
+guards the pure calculation against invalid inputs independently of UI limits.
 
-1. **T_hot → T_cold convergence** — clamped at the Property level, in both
-   directions, with a 50 K floor. Each link pushes the *other* temperature, and
-   the push always lands on a value satisfying both, so the pair settles in one
-   bounce.
-2. **Short legs at extreme ratios** — every leg gets the same wall-clock
-   duration, which doubles as the per-leg minimum-duration floor.
-3. **γ switched mid-leg** — three of the four corners move at once, so the
-   playhead snaps to the start of the leg it is on rather than interpolating
-   across the discontinuity.
-4. **Non-finite guards** — `sanitizeParameters` clamps inputs into the region
-   where the closed form exists (positive temperatures, T_hot > T_cold, γ > 1,
-   r > 1). The Property ranges already prevent this; the guard is insurance for
-   the day the ranges are loosened.
-5. **Numerical vs. closed-form η** — see "The standing η cross-check" above.
+## Accessibility
+
+`EfficiencyLabScreenSummaryContent` uses `isEfficiencyVisibleProperty` just
+like the efficiency panel and limit inset. A hidden answer must stay hidden
+in speech. Checking reveals the result. Editing the answer or changing the
+cycle withdraws it.
 
 ## Testing
 
@@ -173,23 +129,9 @@ would need cleanup, and this sim has none. The memory-leak suite covers the mode
 |---|---|
 | `tests/carnotCycleGeometry.test.ts` | corner points against hand-computed values, both isothermal legs sweeping the same ratio, ∮P dV vs. the closed form across the parameter space, finiteness at every range extreme, leg parametrization |
 | `tests/CarnotCycleModel.test.ts` | the temperature clamp, the stage stepper (never skips, wraps correctly, previous inverts next, in both directions), continuous stepping including huge dt, direction-aware process naming, COP, γ-change snapping, reset |
-| `tests/EfficiencyLabModel.test.ts` | ghost settling, Measure mode checking/reveal, reset |
-| `tests/TimeModel.test.ts` | template `TimeModel` clock and speed-multiplier behavior |
-| `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression for `TimeModel`, `CarnotCycleModel`, `IntroModel`, `EfficiencyLabModel`, and `ReversedCycleModel` |
-| `tests/soak/headless.soak.ts`, `tests/soak/browser.spec.ts` | headless and browser Reset-All memory soaks (`npm run test:soak`) |
-| `tests/fuzz/fuzz.spec.ts` | Playwright fuzz smoke via joist `?fuzz` (`npm run test:fuzz`) |
-| `tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts` | dependency-cruiser and Biome plugin tests (`npm run test:architecture`) |
+| `tests/EfficiencyLabModel.test.ts` | editing a checked answer hides the verdict, while stepping alone keeps it |
 
-The stage-stepper tests are the ones with teeth: "next" is the control the Intro
-screen leans on to teach the leg order, so a stepper that skipped a leg or
-wrapped the wrong way would quietly teach the wrong sequence.
-
-## Known gaps / future work
-
-- `n` is exposed as a Property but has no UI. It cancels out of η, so a slider
-  would mostly demonstrate that nothing happens — which is arguably worth
-  showing, but not in v1.
-- `PVDiagramNode` / `TSDiagramNode` would be the natural seed of a shared
-  cycle-diagram package once a second cycle-based sim exists.
-- The Efficiency Lab's Measure mode accepts a single numeric answer; it does not
-  ask the student to show the Q_hot and W they read off.
+Check ghost settling manually. Pause, drag a temperature through several values
+and wait for the original path to appear. Reset during the delay and verify that
+no ghost reappears. In Measure mode verify that neither the inset nor the screen
+summary reveals the efficiency before Check.
