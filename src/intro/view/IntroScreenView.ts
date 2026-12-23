@@ -39,7 +39,7 @@ import { IntroScreenSummaryContent } from "./IntroScreenSummaryContent.js";
 const APPARATUS_LEFT_INSET = 45;
 
 /** Top inset of the apparatus past the screen margin — clears the work arrow. */
-const APPARATUS_TOP_INSET = 95;
+const APPARATUS_TOP_INSET = 115;
 
 /** Gap between the PV diagram and the right-anchored control panel. */
 const DIAGRAM_TO_PANEL_GAP = 16;

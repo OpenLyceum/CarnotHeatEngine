@@ -12,7 +12,7 @@
  * cycle parameters move them over more than two orders of magnitude.
  */
 
-import { Range, toFixed } from "scenerystack/dot";
+import { Range, toFixed, Vector2 } from "scenerystack/dot";
 
 /**
  * Pick a "nice" step (1, 2, or 5 × 10ⁿ) that yields roughly `targetDivisions`
@@ -100,4 +100,20 @@ export const extentOf = (values: readonly number[]): { min: number; max: number 
     }
   }
   return Number.isFinite(min) && Number.isFinite(max) ? { min, max } : null;
+};
+
+/**
+ * Unit vector pointing out of a closed convex-cornered loop at `corner`, given a
+ * nearby point on each of the two curves that meet there. It bisects the outer
+ * angle, so a label pushed along it clears both curves. Falls back to straight
+ * up when the curves run straight through and leave no preferred side.
+ */
+export const outwardCornerDirection = (corner: Vector2, arriving: Vector2, leaving: Vector2): Vector2 => {
+  const towardArriving = arriving.minus(corner);
+  const towardLeaving = leaving.minus(corner);
+  if (towardArriving.magnitude < 1e-9 || towardLeaving.magnitude < 1e-9) {
+    return new Vector2(0, -1);
+  }
+  const inward = towardArriving.normalized().plus(towardLeaving.normalized());
+  return inward.magnitude > 1e-6 ? inward.normalized().timesScalar(-1) : new Vector2(0, -1);
 };

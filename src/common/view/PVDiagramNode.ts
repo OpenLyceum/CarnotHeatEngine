@@ -39,7 +39,7 @@ import type { CycleGeometry, CycleShape, CycleState } from "../model/carnotCycle
 import { sampleLeg } from "../model/carnotCycleGeometry.js";
 import type { CycleDiagramNodeOptions } from "./CycleDiagramNode.js";
 import { CycleDiagramNode } from "./CycleDiagramNode.js";
-import { extentOf, padRange } from "./chartUtils.js";
+import { extentOf, outwardCornerDirection, padRange } from "./chartUtils.js";
 
 /** m³ → litres, the unit the volume axis is labelled in. */
 const toLitres = (volumeM3: number): number => volumeM3 * 1000;
@@ -52,6 +52,9 @@ const toPoint = (state: CycleState): Vector2 => new Vector2(toLitres(state.volum
 
 /** Half-length of the direction arrowheads, px. */
 const DIRECTION_ARROW_LENGTH = 16;
+
+/** Distance from a corner marker to the centre of its number, px. */
+const CORNER_LABEL_OFFSET = 12;
 
 export type PVDiagramNodeOptions = {
   /** The live cycle definition. */
@@ -256,7 +259,8 @@ export class PVDiagramNode extends CycleDiagramNode {
 
     // ── Corner markers and labels ─────────────────────────────────────────────
     const cornerViewPoints = geometry.corners.map((corner) => this.chartTransform.modelToViewPosition(toPoint(corner)));
-    const centroid = averageOf(cornerViewPoints);
+    // Leg i runs from corner i to corner i + 1.
+    const samplesInOrder = CYCLE_STAGE_ORDER.map((stage) => legSamples.get(stage) ?? []);
     for (let index = 0; index < cornerViewPoints.length; index++) {
       const viewPoint = cornerViewPoints[index];
       const marker = this.cornerMarkers[index];
@@ -265,11 +269,18 @@ export class PVDiagramNode extends CycleDiagramNode {
         continue;
       }
       marker.translation = viewPoint;
-      // Push each label away from the middle of the cycle so it never sits on
-      // top of the path it is labelling.
-      const outward = viewPoint.minus(centroid);
-      const offset = outward.magnitude > 1e-6 ? outward.normalized().timesScalar(12) : new Vector2(0, -12);
-      label.center = viewPoint.plus(offset);
+      // Push each label away from the two legs that meet here. The loop is too
+      // curved for "away from its middle" to be outside it at every corner.
+      const arriving = samplesInOrder[(index + 3) % 4]?.at(-2);
+      const leaving = samplesInOrder[index]?.[1];
+      if (arriving && leaving) {
+        const outward = outwardCornerDirection(
+          viewPoint,
+          this.chartTransform.modelToViewPosition(arriving),
+          this.chartTransform.modelToViewPosition(leaving),
+        );
+        label.center = viewPoint.plus(outward.timesScalar(CORNER_LABEL_OFFSET));
+      }
     }
 
     // The ghost can change the axis ranges without moving the playhead state.
@@ -355,16 +366,4 @@ const closedViewShape = (
     }
   }
   return shape.close();
-};
-
-/** Arithmetic mean of a set of points; the zero vector when there are none. */
-const averageOf = (points: readonly Vector2[]): Vector2 => {
-  if (points.length === 0) {
-    return Vector2.ZERO;
-  }
-  let sum = new Vector2(0, 0);
-  for (const point of points) {
-    sum = sum.plus(point);
-  }
-  return sum.timesScalar(1 / points.length);
 };

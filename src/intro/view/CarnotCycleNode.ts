@@ -65,8 +65,11 @@ const RESERVOIR_UNDOCKED_GAP = 34;
 /** How far a reservoir sits from the cylinder when docked. */
 const RESERVOIR_DOCKED_GAP = 2;
 
-/** Smallest drawn gas height so the gas never disappears entirely. */
-const MIN_GAS_HEIGHT = 10;
+/**
+ * Smallest drawn gas height. Tall enough that the heat arrow, which sits at the
+ * docked reservoir's mid-height, always ends in the gas and never above the piston.
+ */
+const MIN_GAS_HEIGHT = 40;
 
 /** Longest a heat or work arrow gets drawn, px. */
 const MAX_ARROW_LENGTH = 46;
@@ -95,6 +98,15 @@ const WORK_ARROW_PISTON_GAP = 10;
 
 /** How far an arrow caption sits clear of its arrow, px. */
 const ARROW_CAPTION_GAP = 12;
+
+/** Gap between a docked reservoir and the heat caption above it, px. */
+const HEAT_CAPTION_GAP = 6;
+
+/** Gap between the insulating sleeve and its caption, px. */
+const INSULATION_CAPTION_GAP = 10;
+
+/** Widest the sleeve caption may draw before it scales down, px. */
+const INSULATION_CAPTION_MAX_WIDTH = 80;
 
 /** How far the insulating sleeve overhangs the cylinder on every side, px. */
 const INSULATION_PADDING = 5;
@@ -143,10 +155,14 @@ export class CarnotCycleNode extends Node {
     );
     const insulationLabel = new RichText(apparatusStrings.insulatedStringProperty, {
       font: READOUT_FONT,
-      fill: CarnotHeatEngineColors.insulationColorProperty,
-      maxWidth: BORE_WIDTH + 40,
-      centerX: BORE_WIDTH / 2,
-      bottom: -12,
+      // The adiabatic hue, not the darker sleeve colour, which is too dim for text.
+      fill: CarnotHeatEngineColors.adiabaticColorProperty,
+      maxWidth: INSULATION_CAPTION_MAX_WIDTH,
+    });
+    // Beside the cylinder, clear of the piston rod. Re-anchored when the text changes.
+    insulationLabel.localBoundsProperty.link(() => {
+      insulationLabel.right = insulation.left - INSULATION_CAPTION_GAP;
+      insulationLabel.centerY = BORE_HEIGHT / 2;
     });
 
     // ── Piston ────────────────────────────────────────────────────────────────
@@ -256,6 +272,15 @@ export class CarnotCycleNode extends Node {
       insulationLabel.visible = adiabatic;
     });
 
+    // The heat caption sits above the docked reservoir, outside the cylinder, so
+    // the piston rod never crosses it.
+    const positionHeatLabel = () => {
+      const reservoir = isHotIsothermal(cycle.cycleStageProperty.value) ? hotReservoir : coldReservoir;
+      heatLabel.centerX = reservoir.centerX;
+      heatLabel.bottom = reservoir.top - HEAT_CAPTION_GAP;
+    };
+    heatLabel.localBoundsProperty.lazyLink(positionHeatLabel);
+
     // Arrow geometry: which way heat and work flow on this leg, and how big.
     // The playhead state is a dependency so the work arrow and its caption ride
     // on the piston within a leg. It is linked after the piston update above, so
@@ -288,8 +313,7 @@ export class CarnotCycleNode extends Node {
           heatArrow.fill = hotLeg ? CarnotHeatEngineColors.hotColorProperty : CarnotHeatEngineColors.coldColorProperty;
           heatLabel.fill = heatArrow.fill;
           heatLabel.visible = true;
-          heatLabel.centerX = (tailX + tipX) / 2;
-          heatLabel.bottom = y - ARROW_CAPTION_GAP;
+          positionHeatLabel();
         } else {
           heatArrow.visible = false;
           heatLabel.visible = false;
