@@ -90,6 +90,9 @@ two maxima are model bounds.
   layout.
 - Piston height maps to volume **logarithmically**. A linear map would pin the
   piston to the cylinder base for three of the four corners at high volume spans.
+  The smallest drawn gas height (`MIN_GAS_HEIGHT`) keeps the heat arrow inside the gas.
+- PV corner labels are pushed away from the two legs meeting at each corner. The
+  loop is too curved to push them away from its centroid.
 - The Measure-mode self-check is its own panel (`MeasurePanelNode`) rather than a
   section inside `EfficiencyPanelNode`, so switching modes does not change the
   energy panel's height and shove the rest of the screen around. Its verdict
@@ -123,15 +126,21 @@ like the efficiency panel and limit inset. A hidden answer must stay hidden
 in speech. Checking reveals the result. Editing the answer or changing the
 cycle withdraws it.
 
+Each stage-stepper press announces the process and the gas's P, V and T, using the
+sentence the Intro summary shows (`cycleStateDescription.ts`). The response belongs
+to the press, not to the stage Property, so continuous playback stays silent. At the
+minimum temperature gap the reservoir sliders also announce where the other
+reservoir sits.
+
 ## Testing
 
 | Path | Covers |
 |---|---|
 | `tests/carnotCycleGeometry.test.ts` | corner points against hand-computed values, both isothermal legs sweeping the same ratio, ∮P dV vs. the closed form across the parameter space, finiteness at every range extreme, leg parametrization |
 | `tests/CarnotCycleModel.test.ts` | the temperature clamp, the stage stepper (never skips, wraps correctly, previous inverts next, in both directions), continuous stepping including huge dt, direction-aware process naming, COP, γ-change snapping, reset |
-| `tests/EfficiencyLabModel.test.ts` | editing a checked answer hides the verdict, while stepping alone keeps it |
+| `tests/EfficiencyLabModel.test.ts` | editing a checked answer hides the verdict, while stepping alone keeps it; the untouched answer is never accepted; ghost settling, clearing and reset during the delay; Reset All |
+| `tests/ReversedCycleModel.test.ts` | refrigerator direction, and the COP and useful heat for each framing |
+| `tests/view.test.ts` | stage stepper responses, step-button names, minimum-gap responses, checkbox contrast and corner-label directions |
 
-Check ghost settling manually. Pause, drag a temperature through several values
-and wait for the original path to appear. Reset during the delay and verify that
-no ghost reappears. In Measure mode verify that neither the inset nor the screen
-summary reveals the efficiency before Check.
+In Measure mode verify by hand that neither the inset nor the screen summary
+reveals the efficiency before Check.

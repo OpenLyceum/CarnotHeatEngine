@@ -18,7 +18,7 @@ import {
 } from "../src/CarnotHeatEngineConstants.js";
 import { CarnotCycleModel, efficiencyAgrees } from "../src/common/model/CarnotCycleModel.js";
 import { CycleDirection } from "../src/common/model/CycleDirection.js";
-import { CycleProcess, CycleStage } from "../src/common/model/CycleStage.js";
+import { CycleProcess, CycleStage, previousStage } from "../src/common/model/CycleStage.js";
 import { GammaPreset } from "../src/common/model/GammaPreset.js";
 
 describe("temperature clamping", () => {
@@ -167,6 +167,23 @@ describe("continuous stepping", () => {
     const model = new CarnotCycleModel(CycleDirection.REFRIGERATOR);
     model.step(STAGE_DURATION_S);
     expect(model.cycleStageProperty.value).toBe(CycleStage.ADIABATIC_COMPRESSION);
+  });
+
+  it("steps backwards in time across a corner, in both directions", () => {
+    for (const direction of [CycleDirection.ENGINE, CycleDirection.REFRIGERATOR]) {
+      const model = new CarnotCycleModel(direction);
+      const startStage = model.cycleStageProperty.value;
+      const startProgress = model.stageProgressProperty.value;
+
+      model.step(-STAGE_DURATION_S / 4);
+      expect(model.cycleStageProperty.value).toBe(previousStage(startStage, direction));
+      expect(model.stageProgressProperty.value).toBeCloseTo(direction === CycleDirection.ENGINE ? 0.75 : 0.25, 10);
+
+      model.step(STAGE_DURATION_S / 4);
+      expect(model.cycleStageProperty.value).toBe(startStage);
+      expect(model.stageProgressProperty.value).toBeCloseTo(startProgress, 10);
+      model.dispose();
+    }
   });
 
   it("ignores a zero or non-finite dt", () => {

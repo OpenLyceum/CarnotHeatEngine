@@ -31,6 +31,7 @@ Read both before changing the model.
 | `src/common/view/TSDiagramNode.ts` | The same cycle as a rectangle in (S, T) |
 | `src/common/view/EnergyFlowNode.ts` | Q_hot → W + Q_cold bars, shared by two screens |
 | `src/common/view/CycleParameterControls.ts` | The three cycle-defining sliders, shared by all three screens |
+| `src/common/view/cycleStateDescription.ts` | Spoken leg + P/V/T sentence, shared by the Intro summary and the stage stepper |
 | `src/common/view/StageStepperNode.ts` | ⏮ ◀ ▶ ⏭ over the four legs |
 | `src/CarnotHeatEngineConstants.ts` | Ranges, defaults, layout px, fonts |
 | `src/CarnotHeatEngineColors.ts` | All `ProfileColorProperty` instances |
@@ -121,6 +122,9 @@ than a deviation.
 |---|---|
 | `tests/carnotCycleGeometry.test.ts` | Corner points vs. hand-computed values; ∮P dV vs. closed-form η; range-extreme finiteness; leg parametrization |
 | `tests/CarnotCycleModel.test.ts` | Temperature clamp; stage stepper in both directions; continuous stepping; process naming; COP; γ-change snapping; reset |
+| `tests/EfficiencyLabModel.test.ts` | Measure verdict and default answer; ghost settling; reset |
+| `tests/ReversedCycleModel.test.ts` | Direction, COP and useful heat per framing |
+| `tests/view.test.ts` | Accessible responses and names, checkbox contrast, corner-label directions |
 | `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression |
 | `tests/fuzz/fuzz.spec.ts` | Playwright fuzz smoke via joist `?fuzz` |
 | `tests/setup.ts` | Canvas / AudioContext mocks + `init({ name: "carnot-heat-engine" })` |
