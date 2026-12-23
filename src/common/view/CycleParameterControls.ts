@@ -13,9 +13,16 @@
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
+import { toFixed } from "scenerystack/dot";
 import { combineOptions } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { type Node, type NodeOptions, VBox, type VBoxOptions } from "scenerystack/scenery";
-import { COMPRESSION_RATIO_RANGE, T_COLD_RANGE, T_HOT_RANGE } from "../../CarnotHeatEngineConstants.js";
+import {
+  COMPRESSION_RATIO_RANGE,
+  MIN_TEMPERATURE_GAP,
+  T_COLD_RANGE,
+  T_HOT_RANGE,
+} from "../../CarnotHeatEngineConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { CarnotCycleModel } from "../model/CarnotCycleModel.js";
 import { createNumberControl } from "./createNumberControl.js";
@@ -57,6 +64,20 @@ export class CycleParameterControls extends VBox {
     const controlStrings = strings.getControlStrings();
     const units = strings.getUnitStrings();
 
+    const commonA11y = strings.getCommonA11yStrings();
+
+    // At the minimum gap, moving one reservoir pushes the other. Say where the
+    // other one is, since nothing else tells a screen-reader user it moved.
+    const createGapResponse =
+      (otherTemperatureProperty: TReadOnlyProperty<number>, patternProperty: TReadOnlyProperty<string>) =>
+      (): string | null =>
+        cycle.tHotProperty.value - cycle.tColdProperty.value > MIN_TEMPERATURE_GAP
+          ? null
+          : StringUtils.fillIn(patternProperty.value, {
+              temperature: toFixed(otherTemperatureProperty.value, 0),
+              gap: MIN_TEMPERATURE_GAP,
+            });
+
     const hotControl = createNumberControl(
       controlStrings.hotTemperatureStringProperty,
       cycle.tHotProperty,
@@ -65,6 +86,14 @@ export class CycleParameterControls extends VBox {
         unitsProperty: units.kelvinStringProperty,
         delta: 10,
         accessibleName: a11y.hotTemperatureStringProperty,
+        numberControlOptions: {
+          sliderOptions: {
+            pdomCreateContextResponseAlert: createGapResponse(
+              cycle.tColdProperty,
+              commonA11y.coldAtMinimumGapStringProperty,
+            ),
+          },
+        },
         ...(a11y.hotTemperatureHelpStringProperty ? { accessibleHelpText: a11y.hotTemperatureHelpStringProperty } : {}),
       },
     );
@@ -76,6 +105,14 @@ export class CycleParameterControls extends VBox {
         unitsProperty: units.kelvinStringProperty,
         delta: 10,
         accessibleName: a11y.coldTemperatureStringProperty,
+        numberControlOptions: {
+          sliderOptions: {
+            pdomCreateContextResponseAlert: createGapResponse(
+              cycle.tHotProperty,
+              commonA11y.hotAtMinimumGapStringProperty,
+            ),
+          },
+        },
         ...(a11y.coldTemperatureHelpStringProperty
           ? { accessibleHelpText: a11y.coldTemperatureHelpStringProperty }
           : {}),

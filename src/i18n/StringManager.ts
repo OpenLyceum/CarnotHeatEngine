@@ -129,6 +129,11 @@ export class StringManager {
     return stringProperties.energyFlow;
   }
 
+  /** Accessibility strings shared by every screen: playback buttons, reservoir gap. */
+  public getCommonA11yStrings() {
+    return stringProperties.a11y.common;
+  }
+
   /** Accessibility strings for the Intro screen. */
   public getIntroA11yStrings() {
     return stringProperties.a11y.intro;

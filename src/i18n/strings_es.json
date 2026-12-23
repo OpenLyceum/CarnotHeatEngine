@@ -86,6 +86,12 @@
     "refrigeratorCaption": "W que entra más Q<sub>f</sub> que entra salen como Q<sub>c</sub>."
   },
   "a11y": {
+    "common": {
+      "stepForward": "Avanzar un paso",
+      "stepBackward": "Retroceder un paso",
+      "coldAtMinimumGap": "El foco frío está a {{temperature}} kelvin, la diferencia mínima de {{gap}} kelvin por debajo del foco caliente.",
+      "hotAtMinimumGap": "El foco caliente está a {{temperature}} kelvin, la diferencia mínima de {{gap}} kelvin por encima del foco frío."
+    },
     "intro": {
       "screenSummary": {
         "playArea": "El área de juego muestra un pistón y un cilindro a la izquierda y un diagrama presión–volumen a la derecha. Un foco caliente y un foco frío se acoplan al cilindro durante los tramos isotérmicos del ciclo, y una funda aislante lo rodea durante los tramos adiabáticos. Un marcador recorre el mismo estado en el diagrama.",

@@ -12,6 +12,9 @@
  * advances exactly one leg in the current traversal direction and wraps at the
  * cycle boundary. On the Reversed Cycle screen "next" therefore moves the
  * playhead counter-clockwise, which is the correct meaning of "next leg" there.
+ *
+ * Each press also announces the state it lands on. The response is tied to the
+ * press rather than to the stage Property, so continuous playback stays silent.
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
@@ -22,6 +25,7 @@ import { RectangularPushButton } from "scenerystack/sun";
 import CarnotHeatEngineColors from "../../CarnotHeatEngineColors.js";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS } from "../CarnotHeatEngineButtonOptions.js";
 import type { CarnotCycleModel } from "../model/CarnotCycleModel.js";
+import { createCycleStateDescriptionProperty } from "./cycleStateDescription.js";
 
 /** Size of the triangle/bar glyphs, px. */
 const GLYPH_SIZE = 11;
@@ -49,18 +53,32 @@ export class StageStepperNode extends HBox {
     a11y: StageStepperA11yStrings,
     providedOptions?: StageStepperNodeOptions,
   ) {
+    const stateDescriptionProperty = createCycleStateDescriptionProperty(cycle);
+
     const firstButton = createStepperButton(
+      stateDescriptionProperty,
       firstGlyph(),
       () => cycle.rewindToCycleStart(),
       a11y.firstStageStringProperty,
     );
     const previousButton = createStepperButton(
+      stateDescriptionProperty,
       previousGlyph(),
       () => cycle.stepToPreviousStage(),
       a11y.previousStageStringProperty,
     );
-    const nextButton = createStepperButton(nextGlyph(), () => cycle.stepToNextStage(), a11y.nextStageStringProperty);
-    const lastButton = createStepperButton(lastGlyph(), () => cycle.jumpToLastStage(), a11y.lastStageStringProperty);
+    const nextButton = createStepperButton(
+      stateDescriptionProperty,
+      nextGlyph(),
+      () => cycle.stepToNextStage(),
+      a11y.nextStageStringProperty,
+    );
+    const lastButton = createStepperButton(
+      stateDescriptionProperty,
+      lastGlyph(),
+      () => cycle.jumpToLastStage(),
+      a11y.lastStageStringProperty,
+    );
 
     const options = optionize<StageStepperNodeOptions, EmptySelfOptions, HBoxOptions>()(
       {
@@ -87,6 +105,7 @@ const TOUCH_AREA_X_DILATION = BUTTON_SPACING / 2;
 const TOUCH_AREA_Y_DILATION = 8;
 
 const createStepperButton = (
+  stateDescriptionProperty: TReadOnlyProperty<string>,
   glyph: Shape,
   listener: () => void,
   accessibleName: TReadOnlyProperty<string>,
@@ -101,6 +120,8 @@ const createStepperButton = (
     touchAreaYDilation: TOUCH_AREA_Y_DILATION,
     listener,
     accessibleName,
+    // Spoken after the listener has run, so it describes the leg just reached.
+    accessibleContextResponse: stateDescriptionProperty,
   });
 
 /** ▶ — a right-pointing triangle. */

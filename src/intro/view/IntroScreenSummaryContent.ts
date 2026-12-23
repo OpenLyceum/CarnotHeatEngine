@@ -11,10 +11,8 @@
  * through the cycle with the stage stepper hears the same story a sighted user
  * reads off the apparatus and the diagram.
  */
-import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { ScreenSummaryContent } from "scenerystack/sim";
-import { formatSignificant } from "../../common/view/chartUtils.js";
-import { createStageLabelProperty } from "../../common/view/stageStrings.js";
+import { createCycleStateDescriptionProperty } from "../../common/view/cycleStateDescription.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { IntroModel } from "../model/IntroModel.js";
 
@@ -25,14 +23,7 @@ export class IntroScreenSummaryContent extends ScreenSummaryContent {
     super({
       playAreaContent: a11y.screenSummary.playAreaStringProperty,
       controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
-      currentDetailsContent: new PatternStringProperty(a11y.currentDetailsStringProperty, {
-        stage: createStageLabelProperty(model.cycle.processProperty),
-        pressure: new DerivedProperty([model.cycle.pressureProperty], (pressure) => formatSignificant(pressure / 1000)),
-        volume: new DerivedProperty([model.cycle.volumeProperty], (volume) => formatSignificant(volume * 1000)),
-        temperature: new DerivedProperty([model.cycle.temperatureProperty], (temperature) =>
-          formatSignificant(temperature, 4),
-        ),
-      }),
+      currentDetailsContent: createCycleStateDescriptionProperty(model.cycle),
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
     });
   }

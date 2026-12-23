@@ -86,6 +86,12 @@
     "refrigeratorCaption": "W in plus Q<sub>c</sub> in leaves as Q<sub>h</sub> out."
   },
   "a11y": {
+    "common": {
+      "stepForward": "Step forward",
+      "stepBackward": "Step backward",
+      "coldAtMinimumGap": "Cold reservoir is at {{temperature}} kelvin, the minimum {{gap}} kelvin below the hot reservoir.",
+      "hotAtMinimumGap": "Hot reservoir is at {{temperature}} kelvin, the minimum {{gap}} kelvin above the cold reservoir."
+    },
     "intro": {
       "screenSummary": {
         "playArea": "The play area shows a piston and cylinder on the left and a pressure–volume diagram on the right. A hot reservoir and a cold reservoir dock against the cylinder during the isothermal legs of the cycle, and an insulating sleeve wraps it during the adiabatic legs. A marker traces the same state on the diagram.",

@@ -14,6 +14,7 @@ import { Node, Rectangle } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import CarnotHeatEngineColors from "../../CarnotHeatEngineColors.js";
 import { SCREEN_VIEW_MARGIN, STEP_FORWARD_DT_SECONDS } from "../../CarnotHeatEngineConstants.js";
+import { StringManager } from "../../i18n/StringManager.js";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -43,10 +44,12 @@ export const createBackgroundFill = (layoutBounds: Bounds2): Rectangle =>
  * The shared TimeControlNode: step-backward + play/pause + step-forward + the
  * speed radio group, in the sim's flat style. Each step button advances or
  * rewinds the model by one ~60 Hz frame; they are only ever pressed while
- * paused, so they bypass the scaled dt.
+ * paused, so they bypass the scaled dt. Both are named explicitly because
+ * SceneryStack's StepButton calls itself "Step Forward" in either direction.
  */
-export const createTimeControlNode = (model: ChromeModel): TimeControlNode =>
-  new TimeControlNode(model.timer.isPlayingProperty, {
+export const createTimeControlNode = (model: ChromeModel): TimeControlNode => {
+  const a11y = StringManager.getInstance().getCommonA11yStrings();
+  return new TimeControlNode(model.timer.isPlayingProperty, {
     timeSpeedProperty: model.timer.timeSpeedProperty,
     timeSpeeds: [...model.timer.timeSpeeds],
     ...TIME_CONTROL_SPEED_RADIO_OPTIONS,
@@ -56,13 +59,16 @@ export const createTimeControlNode = (model: ChromeModel): TimeControlNode =>
       stepForwardButtonOptions: {
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         listener: () => model.stepForward(STEP_FORWARD_DT_SECONDS),
+        accessibleName: a11y.stepForwardStringProperty,
       },
       stepBackwardButtonOptions: {
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         listener: () => model.stepBackward(STEP_FORWARD_DT_SECONDS),
+        accessibleName: a11y.stepBackwardStringProperty,
       },
     },
   });
+};
 
 /** The shared Reset All button, anchored to the bottom-right of `layoutBounds`. */
 export const createResetAllButton = (layoutBounds: Bounds2, onReset: () => void): ResetAllButton =>

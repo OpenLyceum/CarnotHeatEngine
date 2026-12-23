@@ -86,6 +86,12 @@
     "refrigeratorCaption": "W entrant et Q<sub>f</sub> entrant ressortent en Q<sub>c</sub>."
   },
   "a11y": {
+    "common": {
+      "stepForward": "Avancer d'un pas",
+      "stepBackward": "Reculer d'un pas",
+      "coldAtMinimumGap": "La source froide est à {{temperature}} kelvins, soit l'écart minimal de {{gap}} kelvins sous la source chaude.",
+      "hotAtMinimumGap": "La source chaude est à {{temperature}} kelvins, soit l'écart minimal de {{gap}} kelvins au-dessus de la source froide."
+    },
     "intro": {
       "screenSummary": {
         "playArea": "L'aire de jeu montre un piston et un cylindre à gauche et un diagramme pression–volume à droite. Une source chaude et une source froide viennent au contact du cylindre pendant les portions isothermes du cycle, et un manchon isolant l'entoure pendant les portions adiabatiques. Un repère parcourt le même état sur le diagramme.",
