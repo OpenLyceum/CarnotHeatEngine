@@ -43,8 +43,8 @@ import { MeasurePanelNode } from "./MeasurePanelNode.js";
 /** Gap between a panel/diagram and its neighbour to the right, px. */
 const PANEL_NEIGHBOUR_GAP = 16;
 
-/** Top offset of the Measure panel off the energy panel's top, px. */
-const MEASURE_PANEL_TOP_OFFSET = 150;
+/** Top offset of the Measure panel off the energy panel's top, px — clears the inset's axis label. */
+const MEASURE_PANEL_TOP_OFFSET = 164;
 
 /** Gap between the time control and the reset button, px. */
 const TIME_CONTROL_TO_RESET_GAP = 24;

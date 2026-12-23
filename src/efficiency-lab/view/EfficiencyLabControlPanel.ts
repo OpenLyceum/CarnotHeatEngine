@@ -120,11 +120,10 @@ const createCheckbox = (
       maxWidth: 190,
     }),
     {
-      // The checkbox glyph is painted on the white checkboxColorBackground, so it
-      // must use the light-surface text colour, not the panel text colour
-      // (near-white in default mode) — otherwise the glyph is invisible on white.
+      // Dark glyph on a white box in both profiles: against the dark panel fill
+      // the light-surface text colour would be almost invisible.
       checkboxColor: LIGHT_SURFACE_TEXT_FILL,
-      checkboxColorBackground: CarnotHeatEngineColors.panelBackgroundColorProperty,
+      checkboxColorBackground: CarnotHeatEngineColors.controlSurfaceColorProperty,
       spacing: 8,
       accessibleName,
     },

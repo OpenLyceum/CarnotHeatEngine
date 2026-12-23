@@ -20,6 +20,7 @@ import {
 } from "scenerystack/axon";
 import type { TModel } from "scenerystack/joist";
 import {
+  DEFAULT_ENTERED_EFFICIENCY_PERCENT,
   EFFICIENCY_ENTRY_RANGE_PERCENT,
   GHOST_SETTLE_TIME_S,
   MEASURE_TOLERANCE_PERCENT,
@@ -56,7 +57,7 @@ export class EfficiencyLabModel implements TModel {
   public readonly modeProperty = new EnumerationProperty(LabMode.EXPLORE);
 
   /** The student's own η answer in Measure mode, as a percentage. */
-  public readonly enteredEfficiencyPercentProperty = new NumberProperty(50, {
+  public readonly enteredEfficiencyPercentProperty = new NumberProperty(DEFAULT_ENTERED_EFFICIENCY_PERCENT, {
     range: EFFICIENCY_ENTRY_RANGE_PERCENT,
   });
 

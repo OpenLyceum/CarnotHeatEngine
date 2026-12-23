@@ -5,9 +5,10 @@
  * selected T_hot, with a marker at the cycle's own operating point.
  *
  * It answers the question the sliders alone cannot: *how much* efficiency is
- * left on the table by a warm cold reservoir. The curve is steep at low T_cold
- * and flattens off, which is why chasing a hotter boiler beats chasing a colder
- * condenser — visible in one glance, invisible in a table of numbers.
+ * left on the table by a warm cold reservoir. At fixed T_hot the plot is a
+ * straight line of slope −1/T_hot, so every kelvin taken off T_cold gains the
+ * same efficiency. That gain is larger than the T_cold/T_hot² gained by adding a
+ * kelvin to T_hot, because T_cold < T_hot.
  */
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";

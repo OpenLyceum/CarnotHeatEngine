@@ -15,7 +15,7 @@
  */
 
 import { DerivedProperty } from "scenerystack/axon";
-import { type Node, RichText, VBox } from "scenerystack/scenery";
+import { HBox, type Node, RichText, VBox } from "scenerystack/scenery";
 import { RectangularPushButton } from "scenerystack/sun";
 import CarnotHeatEngineColors from "../../CarnotHeatEngineColors.js";
 import { EFFICIENCY_ENTRY_RANGE_PERCENT, READOUT_FONT } from "../../CarnotHeatEngineConstants.js";
@@ -30,7 +30,7 @@ import type { EfficiencyLabModel } from "../model/EfficiencyLabModel.js";
 import { LabMode } from "../model/LabMode.js";
 
 /** Width the verdict text wraps at, px. */
-const FEEDBACK_WRAP_WIDTH = 200;
+const FEEDBACK_WRAP_WIDTH = 195;
 
 export class MeasurePanelNode extends CarnotHeatEnginePanel {
   /** The interactive nodes, in tab order, for the ScreenView's pdomOrder. */
@@ -103,7 +103,11 @@ export class MeasurePanelNode extends CarnotHeatEnginePanel {
       new VBox({
         align: "left",
         spacing: 8,
-        children: [answerControl, checkButton, feedbackText],
+        children: [
+          answerControl,
+          // Side by side, so a two-line verdict does not push the panel into the navigation bar.
+          new HBox({ spacing: 10, children: [checkButton, feedbackText] }),
+        ],
       }),
     );
 

@@ -138,6 +138,12 @@ export const MIN_SAFE_TEMPERATURE_DELTA = 1e-6;
 /** Range of the student's own η answer in Measure mode, %. */
 export const EFFICIENCY_ENTRY_RANGE_PERCENT = new Range(0, 100);
 
+/**
+ * The answer Measure mode starts from, %. Zero, because η is never zero at the
+ * enforced temperature gap: pressing Check untouched can never be accepted.
+ */
+export const DEFAULT_ENTERED_EFFICIENCY_PERCENT = 0;
+
 /** How close the student's answer must be to count as correct, percentage points. */
 export const MEASURE_TOLERANCE_PERCENT = 2;
 

@@ -12,7 +12,8 @@ and has its own parameters.
 - **Efficiency Lab** compares heat and work with a previous cycle, an optional
   temperature–entropy diagram and an efficiency versus cold-temperature graph.
   Explore shows efficiency. Measure asks for a percentage from 0 to 100 and
-  accepts an answer within 2 percentage points of the calculated value.
+  accepts an answer within 2 percentage points of the calculated value. The entry
+  starts at 0, which is never correct.
 - **Reversed Cycle** runs the path backwards. Switch between refrigerator
   (initially selected) and heat pump to change which heat transfer counts as useful.
 
